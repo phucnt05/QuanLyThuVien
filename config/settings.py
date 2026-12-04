@@ -132,7 +132,8 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": (
         "Backend API quản lý thư viện (Django + Django REST framework + MySQL). "
         "Đăng nhập tại POST /api/auth/login/ để lấy token, sau đó bấm Authorize "
-        "và nhập: Token <mã token>."
+        "và nhập: Token <mã token>.\n\n"
+        "[Mở trang Django Admin](/admin/)"
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
