@@ -1,8 +1,8 @@
 # Hệ thống quản lý thư viện (Django + Django REST framework + MySQL)
 
-Backend API quản lý thư viện: đăng nhập, phân quyền theo vai trò, quản lý sách – tác giả – thể loại,
-quản lý độc giả, mượn – trả – gia hạn sách, tính phạt quá hạn, tìm kiếm – lọc – phân trang và thống kê.
-Có sẵn giao diện thử API (Swagger UI) tại `/api/docs/`.
+Hệ thống quản lý thư viện gồm **website** (cổng độc giả và cổng thủ thư) và **REST API** dùng chung một lõi nghiệp vụ.
+Đăng nhập, phân quyền theo vai trò, quản lý sách – tác giả – thể loại, quản lý độc giả, mượn – trả – gia hạn,
+tính phạt quá hạn, tra cứu cơ bản và nâng cao, thống kê. Có sẵn Swagger UI tại `/api/docs/`.
 
 ## 1. Yêu cầu
 
@@ -62,6 +62,8 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
+- Website (trang chủ, tra cứu): http://127.0.0.1:8000/
+- Cổng thủ thư: http://127.0.0.1:8000/quan-ly/ (đăng nhập `thuthu`)
 - Swagger UI (thử API): http://127.0.0.1:8000/api/docs/
 - Trang quản trị Django: http://127.0.0.1:8000/admin/ (đăng nhập `admin`)
 
@@ -80,6 +82,20 @@ python manage.py runserver
 | thuthu        | Thuthu@123   | Thủ thư        |
 | docgia1..3    | Docgia@123   | Độc giả        |
 
+## 5b. Chức năng của website
+
+**Cổng độc giả** (mọi người xem được; mượn và gia hạn cần đăng nhập):
+trang chủ (sách mới, được mượn nhiều, thể loại), tra cứu cơ bản và nâng cao (nhan đề, tác giả, ISBN, nhà xuất bản,
+thể loại, loại tài liệu, khoảng năm, còn trong kho, kết hợp VÀ/HOẶC, sắp xếp), chi tiết sách và vị trí kệ,
+đăng ký, đăng nhập, **Tài khoản của tôi** (đang mượn, hạn trả, gia hạn, tiền phạt, lịch sử, sửa thông tin, đổi mật khẩu),
+trang giới thiệu, giờ mở cửa và quy định.
+
+**Cổng thủ thư** (`/quan-ly/`, chỉ Thủ thư và Quản trị viên): tổng quan (thống kê, phiếu quá hạn),
+quầy mượn trả (lập phiếu theo tên đăng nhập và ISBN, trả sách, gia hạn, lọc phiếu), quản lý sách,
+thể loại, tác giả, độc giả (tạo, khóa, mở khóa, xem lịch sử) và tiền phạt (ghi nhận đã thu).
+
+Giờ mở cửa, địa chỉ, email, điện thoại hiển thị trên website là **giá trị mẫu**: sửa `LIBRARY_INFO` trong `config/settings.py`.
+
 ## 6. Chạy kiểm thử
 
 ```bash
@@ -93,6 +109,7 @@ Muốn chạy test mà không cần MySQL: `set DB_ENGINE=sqlite` (Windows) ho�
 
 ```
 config/         cấu hình dự án (settings.py, urls.py, phân trang, lỗi nghiệp vụ)
+portal/         giao diện web: views_reader.py, views_staff.py, forms, search.py, templates, static
 accounts/       người dùng, vai trò, đăng ký, đăng nhập, phân quyền
 catalog/        sách, tác giả, thể loại; tìm kiếm, lọc, phân trang
 circulation/    mượn, trả, gia hạn, tiền phạt, thống kê

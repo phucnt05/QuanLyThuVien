@@ -1,0 +1,39 @@
+{% extends "portal/base.html" %}
+{% block title %}Tra cứu tài liệu{% endblock %}
+{% block content %}
+<h1>Tra cứu tài liệu</h1>
+<form method="get" class="card">
+  <div class="searchbox" style="max-width:none; margin-top:0">
+    <input class="input" type="search" name="q" value="{{ form.q.value|default:'' }}" placeholder="Nhập nhan đề, tác giả, ISBN hoặc nhà xuất bản…">
+    <button class="btn" type="submit">Tìm kiếm</button>
+  </div>
+  <details class="advanced"{% if show_advanced %} open{% endif %}>
+    <summary>Tìm kiếm nâng cao</summary>
+    <input type="hidden" name="adv" value="1">
+    <div class="form-grid" style="margin-top:14px">
+      <div class="field"><label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>{{ form.title }}</div>
+      <div class="field"><label for="{{ form.author.id_for_label }}">{{ form.author.label }}</label>{{ form.author }}</div>
+      <div class="field"><label for="{{ form.isbn.id_for_label }}">{{ form.isbn.label }}</label>{{ form.isbn }}</div>
+      <div class="field"><label for="{{ form.publisher.id_for_label }}">{{ form.publisher.label }}</label>{{ form.publisher }}</div>
+      <div class="field"><label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>{{ form.category }}</div>
+      <div class="field"><label for="{{ form.doc_type.id_for_label }}">{{ form.doc_type.label }}</label>{{ form.doc_type }}</div>
+      <div class="field"><label for="{{ form.year_from.id_for_label }}">{{ form.year_from.label }}</label>{{ form.year_from }}{% for e in form.year_from.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+      <div class="field"><label for="{{ form.year_to.id_for_label }}">{{ form.year_to.label }}</label>{{ form.year_to }}{% for e in form.year_to.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+      <div class="field"><label for="{{ form.match.id_for_label }}">{{ form.match.label }}</label>{{ form.match }}</div>
+      <div class="field"><label for="{{ form.sort.id_for_label }}">{{ form.sort.label }}</label>{{ form.sort }}</div>
+      <div class="field wide"><label class="checkline" style="margin-top:0">{{ form.available_only }} {{ form.available_only.label }}</label></div>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'portal:search' %}">Làm lại</a>
+  </details>
+</form>
+
+<p class="muted" style="margin:18px 0 12px">
+  {% if has_query %}Tìm thấy <strong>{{ count }}</strong> tài liệu.{% else %}Toàn bộ danh mục: <strong>{{ count }}</strong> tài liệu.{% endif %}
+</p>
+{% if page_obj.object_list %}
+<div class="grid grid-books">{% for book in page_obj %}{% include "portal/_book_card.html" %}{% endfor %}</div>
+{% include "portal/_pagination.html" %}
+{% else %}
+<div class="card empty">Không tìm thấy tài liệu phù hợp. Hãy thử từ khóa ngắn hơn hoặc bỏ bớt điều kiện lọc.</div>
+{% endif %}
+{% endblock %}

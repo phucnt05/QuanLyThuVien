@@ -28,9 +28,20 @@ class Author(models.Model):
 
 
 class Book(models.Model):
+    class DocType(models.TextChoices):
+        BOOK = "book", "Sách"
+        TEXTBOOK = "textbook", "Giáo trình"
+        REFERENCE = "reference", "Tài liệu tham khảo"
+        THESIS = "thesis", "Luận văn, luận án"
+        JOURNAL = "journal", "Tạp chí"
+
     title = models.CharField("tiêu đề", max_length=255, db_index=True)
     isbn = models.CharField("ISBN", max_length=20, unique=True)
     publish_year = models.PositiveSmallIntegerField("năm xuất bản", null=True, blank=True)
+    publisher = models.CharField("nhà xuất bản", max_length=150, blank=True)
+    doc_type = models.CharField("loại tài liệu", max_length=20, choices=DocType.choices, default=DocType.BOOK)
+    shelf_location = models.CharField("vị trí kệ", max_length=50, blank=True)
+    description = models.TextField("tóm tắt nội dung", blank=True)
     total_copies = models.PositiveIntegerField("tổng số lượng", default=1)
     available_copies = models.PositiveIntegerField("số lượng còn", default=1)
     category = models.ForeignKey(

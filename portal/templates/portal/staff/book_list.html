@@ -1,0 +1,28 @@
+{% extends "portal/staff/staff_base.html" %}
+{% block title %}Quản lý sách{% endblock %}
+{% block staff_content %}
+<div class="section-head"><h1>Quản lý sách</h1><a class="btn" href="{% url 'portal:staff_book_create' %}">Thêm sách</a></div>
+<form method="get" class="filters">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Tìm theo nhan đề, tác giả, ISBN…">
+  <button class="btn btn-ghost" type="submit">Tìm</button>
+</form>
+{% if page_obj.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Nhan đề</th><th>ISBN</th><th>Thể loại</th><th>Loại</th><th>Còn/Tổng</th><th></th></tr></thead>
+  <tbody>{% for book in page_obj %}
+    <tr>
+      <td><a href="{% url 'portal:book_detail' book.pk %}">{{ book.title }}</a>
+        <div class="small muted">{% for a in book.authors.all %}{{ a.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></td>
+      <td class="nowrap">{{ book.isbn }}</td>
+      <td>{{ book.category.name|default:"—" }}</td>
+      <td>{{ book.get_doc_type_display }}</td>
+      <td class="nowrap">{% if book.available_copies > 0 %}<span class="badge badge-ok">{{ book.available_copies }}/{{ book.total_copies }}</span>{% else %}<span class="badge badge-bad">0/{{ book.total_copies }}</span>{% endif %}</td>
+      <td class="actions">
+        <a class="btn btn-sm btn-ghost" href="{% url 'portal:staff_book_edit' book.pk %}">Sửa</a>
+        <form class="inline" method="post" action="{% url 'portal:staff_book_delete' book.pk %}" onsubmit="return confirm('Xóa sách này?');">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Xóa</button></form>
+      </td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+{% include "portal/_pagination.html" %}
+{% else %}<div class="card empty">Không có sách nào. <a href="{% url 'portal:staff_book_create' %}">Thêm sách mới</a></div>{% endif %}
+{% endblock %}

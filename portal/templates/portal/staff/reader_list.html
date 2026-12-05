@@ -1,0 +1,21 @@
+{% extends "portal/staff/staff_base.html" %}
+{% block title %}Độc giả{% endblock %}
+{% block staff_content %}
+<div class="section-head"><h1>Độc giả</h1><a class="btn" href="{% url 'portal:staff_reader_create' %}">Tạo tài khoản</a></div>
+<form method="get" class="filters">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Tìm theo tên đăng nhập, họ tên, email…">
+  <button class="btn btn-ghost" type="submit">Tìm</button>
+</form>
+{% if page_obj.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Email</th><th>Đang mượn</th><th>Tình trạng</th><th></th></tr></thead>
+  <tbody>{% for r in page_obj %}
+    <tr>
+      <td>{{ r.username }}</td><td>{{ r.full_name|default:"—" }}</td><td>{{ r.email }}</td><td>{{ r.active_loans }}</td>
+      <td>{% if r.is_active %}<span class="badge badge-ok">Hoạt động</span>{% else %}<span class="badge badge-off">Đã khóa</span>{% endif %}</td>
+      <td class="actions"><a class="btn btn-sm btn-ghost" href="{% url 'portal:staff_reader_detail' r.pk %}">Chi tiết</a></td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+{% include "portal/_pagination.html" %}
+{% else %}<div class="card empty">Không có độc giả nào.</div>{% endif %}
+{% endblock %}

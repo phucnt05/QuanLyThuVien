@@ -1,4 +1,5 @@
-
+#!/usr/bin/env python
+"""Tiện ích dòng lệnh của Django."""
 import os
 import sys
 

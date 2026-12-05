@@ -1,0 +1,21 @@
+{% extends "portal/staff/staff_base.html" %}
+{% block title %}{% if book %}Sửa sách{% else %}Thêm sách{% endif %}{% endblock %}
+{% block staff_content %}
+<h1>{% if book %}Sửa sách{% else %}Thêm sách mới{% endif %}</h1>
+{% if book %}<p class="muted">Đang có {{ book.total_copies|add:"0" }} bản, còn {{ book.available_copies }} bản trong kho. Khi đổi tổng số lượng, số sách đang được mượn được giữ nguyên.</p>{% endif %}
+<form method="post" class="card">{% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="err">{{ e }}</p>{% endfor %}
+  <div class="form-grid">
+    {% for field in form %}
+    <div class="field{% if field.errors %} has-error{% endif %}{% if field.name == 'description' or field.name == 'title' or field.name == 'authors' %} wide{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}</label>
+      {{ field }}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+      {% for e in field.errors %}<p class="err">{{ e }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <button class="btn" type="submit">Lưu</button>
+  <a class="btn btn-ghost" href="{% url 'portal:staff_books' %}">Hủy</a>
+</form>
+{% endblock %}

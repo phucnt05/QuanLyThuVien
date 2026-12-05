@@ -1,0 +1,21 @@
+{% extends "portal/base.html" %}
+{% block content %}
+{% url 'portal:staff_dashboard' as u_dash %}{% url 'portal:staff_desk' as u_desk %}{% url 'portal:staff_books' as u_books %}
+{% url 'portal:staff_the_loai' as u_cat %}{% url 'portal:staff_tac_gia' as u_auth %}{% url 'portal:staff_readers' as u_read %}{% url 'portal:staff_fines' as u_fine %}
+<div class="staff-layout">
+  <aside class="sidebar">
+    <a href="{{ u_dash }}" {% if request.path == u_dash %}class="active"{% endif %}>Tổng quan</a>
+    <a href="{{ u_desk }}" {% if request.path == u_desk %}class="active"{% endif %}>Quầy mượn trả</a>
+    <a href="{{ u_books }}" {% if '/quan-ly/sach/' in request.path %}class="active"{% endif %}>Sách</a>
+    <a href="{{ u_cat }}" {% if request.path == u_cat %}class="active"{% endif %}>Thể loại</a>
+    <a href="{{ u_auth }}" {% if request.path == u_auth %}class="active"{% endif %}>Tác giả</a>
+    <a href="{{ u_read }}" {% if '/quan-ly/doc-gia/' in request.path %}class="active"{% endif %}>Độc giả</a>
+    {% if user.role == 'admin' %}
+      <a href="{% url 'portal:staff_users' %}" {% if '/quan-ly/nguoi-dung/' in request.path %}class="active"{% endif %}>Người dùng</a>
+    {% endif %}
+    <a href="{{ u_fine }}" {% if '/quan-ly/tien-phat/' in request.path %}class="active"{% endif %}>Tiền phạt</a>
+    {% if user.is_staff %}<hr><a href="/admin/">Trang quản trị Django</a><a href="/api/docs/">Tài liệu API</a>{% endif %}
+  </aside>
+  <section>{% block staff_content %}{% endblock %}</section>
+</div>
+{% endblock %}

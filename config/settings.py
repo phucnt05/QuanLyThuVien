@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "accounts",
     "catalog",
     "circulation",
+    "portal",
 ]
 
 MIDDLEWARE = [
@@ -58,6 +59,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "portal.context.library_info",
             ],
         },
     },
@@ -132,8 +134,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": (
         "Backend API quản lý thư viện (Django + Django REST framework + MySQL). "
         "Đăng nhập tại POST /api/auth/login/ để lấy token, sau đó bấm Authorize "
-        "và nhập: Token <mã token>.\n\n"
-        "[Mở trang Django Admin](/admin/)"
+        "và nhập: Token <mã token>."
     ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -148,4 +149,25 @@ LIBRARY = {
     "RENEW_DAYS": 7,         # số ngày được cộng thêm mỗi lần gia hạn
     "MAX_RENEWALS": 1,       # số lần gia hạn tối đa / phiếu mượn
     "FINE_PER_DAY": 2000,    # tiền phạt (đồng) / cuốn / ngày quá hạn
+}
+
+# ---------------------------------------------------------------------------
+# Giao diện web (ứng dụng portal)
+# ---------------------------------------------------------------------------
+LOGIN_URL = "portal:login"
+LOGIN_REDIRECT_URL = "portal:home"
+LOGOUT_REDIRECT_URL = "portal:home"
+
+# Thông tin hiển thị trên website. Đây là giá trị MẪU: hãy sửa cho đúng với thư viện của bạn.
+LIBRARY_INFO = {
+    "name": "Thư viện",
+    "tagline": "Tra cứu tài liệu, theo dõi sách đang mượn và gia hạn trực tuyến",
+    "address": "[Địa chỉ thư viện]",
+    "email": "[email liên hệ]",
+    "phone": "[số điện thoại]",
+    "opening_hours": [
+        "Thứ Hai – Thứ Sáu: 08:00 – 17:00",
+        "Thứ Bảy: 08:00 – 11:30",
+        "Chủ nhật và ngày lễ: đóng cửa",
+    ],
 }

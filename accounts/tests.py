@@ -1,4 +1,6 @@
 from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
 from rest_framework.test import APITestCase
 
 User = get_user_model()
@@ -93,3 +95,26 @@ class UserManagementTests(APITestCase):
         self.assertEqual(res.status_code, 200)
         self.reader.refresh_from_db()
         self.assertEqual(self.reader.role, "librarian")
+
+
+class DjangoAdminUserTests(TestCase):
+    def test_admin_add_user_form_renders_and_saves_role_and_password(self):
+        admin = make_user("quantri", is_staff=True, is_superuser=True)
+        self.client.force_login(admin)
+        url = reverse("admin:accounts_user_add")
+
+        self.assertContains(self.client.get(url), 'name="usable_password"')
+        response = self.client.post(url, {
+            "username": "thuthu",
+            "email": "thuthu@example.com",
+            "full_name": "Thủ thư mới",
+            "role": User.Role.LIBRARIAN,
+            "usable_password": "true",
+            "password1": "Matkhau@12345",
+            "password2": "Matkhau@12345",
+        })
+
+        user = User.objects.get(username="thuthu")
+        self.assertRedirects(response, reverse("admin:accounts_user_change", args=[user.pk]))
+        self.assertEqual(user.role, User.Role.LIBRARIAN)
+        self.assertTrue(user.check_password("Matkhau@12345"))

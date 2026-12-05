@@ -27,6 +27,9 @@ USERS = [
     ("docgia3", "Docgia@123", "reader", "Phạm Văn Cường", "docgia3@example.com"),
 ]
 
+SHELF_CODES = {"Công nghệ thông tin": "CNTT", "Văn học": "VH", "Khoa học": "KH", "Kỹ năng sống": "KNS"}
+TEXTBOOK_ISBNS = {"DEMO-0003"}  # đánh dấu một tài liệu là giáo trình để minh họa loại tài liệu
+
 CATEGORIES = ["Công nghệ thông tin", "Văn học", "Khoa học", "Kỹ năng sống"]
 
 AUTHORS = [
@@ -89,6 +92,8 @@ class Command(BaseCommand):
                     "total_copies": copies,
                     "available_copies": copies,
                     "category": categories[category],
+                    "doc_type": "textbook" if isbn in TEXTBOOK_ISBNS else "book",
+                    "shelf_location": f"{SHELF_CODES[category]}-{isbn[-4:]}",
                 },
             )
             if created:

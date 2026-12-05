@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}
+{% block title %}Đăng ký{% endblock %}
+{% block content %}
+<div class="card form-narrow">
+  <h1>Đăng ký độc giả</h1>
+  <form method="post">{% csrf_token %}
+    {% include "portal/_form_fields.html" %}
+    <button class="btn" type="submit" style="width:100%">Tạo tài khoản</button>
+  </form>
+  <p class="small muted" style="margin-top:16px">Đã có tài khoản? <a href="{% url 'portal:login' %}">Đăng nhập</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "portal/staff/staff_base.html" %}
+{% block title %}{% if editing %}Đổi vai trò{% else %}Tạo tài khoản{% endif %}{% endblock %}
+{% block staff_content %}
+{% if editing %}<h1>Đổi vai trò của {{ editing.username }}</h1>{% else %}<h1>Tạo tài khoản</h1>{% endif %}
+<form method="post" class="card" style="max-width:520px">
+  {% csrf_token %}
+  {% include "portal/_form_fields.html" %}
+  <button class="btn" type="submit">{% if editing %}Lưu vai trò{% else %}Tạo tài khoản{% endif %}</button>
+  <a class="btn btn-ghost" href="{% url 'portal:staff_users' %}">Hủy</a>
+</form>
+{% endblock %}

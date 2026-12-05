@@ -1,0 +1,9 @@
+{% extends "portal/base.html" %}
+{% block title %}Không có quyền truy cập{% endblock %}
+{% block content %}
+<div class="card form-narrow">
+  <h1>Không có quyền truy cập</h1>
+  <p>Trang này chỉ dành cho thủ thư hoặc quản trị viên. Nếu bạn cần quyền này, hãy liên hệ thư viện.</p>
+  <a class="btn" href="{% url 'portal:home' %}">Về trang chủ</a>
+</div>
+{% endblock %}

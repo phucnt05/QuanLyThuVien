@@ -1,0 +1,55 @@
+{% load static %}<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ LIBRARY_INFO.name }}{% endblock %} · {{ LIBRARY_INFO.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700&family=Inter:wght@400;600&display=swap">
+  <link rel="stylesheet" href="{% static 'portal/site.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="{% url 'portal:home' %}"><span class="logo">T</span>{{ LIBRARY_INFO.name }}</a>
+    <nav>
+      <a href="{% url 'portal:home' %}">Trang chủ</a>
+      <a href="{% url 'portal:search' %}">Tra cứu</a>
+      <a href="{% url 'portal:about' %}">Giới thiệu</a>
+    </nav>
+    <div class="user">
+      {% if user.is_authenticated %}
+        {% if user.is_staff_role %}<a class="btn btn-ghost btn-sm" href="{% url 'portal:staff_dashboard' %}">Quản lý</a>{% endif %}
+        <a href="{% url 'portal:account' %}">{{ user }}</a>
+        <form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button class="linkbtn" type="submit">Đăng xuất</button></form>
+      {% else %}
+        <a href="{% url 'portal:login' %}">Đăng nhập</a>
+        <a class="btn btn-amber btn-sm" href="{% url 'portal:register' %}">Đăng ký</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% block hero %}{% endblock %}
+<main>
+  <div class="container">
+    {% if messages %}
+    <ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer>
+  <div class="container">
+    <div>
+      <h4>{{ LIBRARY_INFO.name }}</h4>
+      <div>{{ LIBRARY_INFO.address }}</div>
+      <div>{{ LIBRARY_INFO.email }} · {{ LIBRARY_INFO.phone }}</div>
+    </div>
+    <div>
+      <h4>Giờ mở cửa</h4>
+      {% for line in LIBRARY_INFO.opening_hours %}<div>{{ line }}</div>{% endfor %}
+    </div>
+  </div>
+</footer>
+</body>
+</html>

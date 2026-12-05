@@ -1,0 +1,28 @@
+{% extends "portal/staff/staff_base.html" %}
+{% block title %}{{ config.title }}{% endblock %}
+{% block staff_content %}
+<h1>{{ config.title }}</h1>
+<div class="card" style="margin-bottom:22px">
+  <h2>{% if editing %}Sửa {{ config.title|lower }}{% else %}Thêm {{ config.title|lower }}{% endif %}</h2>
+  <form method="post">{% csrf_token %}
+    {% if editing %}<input type="hidden" name="id" value="{{ editing.pk }}">{% endif %}
+    {% include "portal/_form_fields.html" %}
+    <button class="btn" type="submit">Lưu</button>
+    {% if editing %}<a class="btn btn-ghost" href="{% if kind == 'the-loai' %}{% url 'portal:staff_the_loai' %}{% else %}{% url 'portal:staff_tac_gia' %}{% endif %}">Hủy</a>{% endif %}
+  </form>
+</div>
+{% if page_obj.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>{{ config.title }}</th><th>Số sách</th><th></th></tr></thead>
+  <tbody>{% for item in page_obj %}
+    <tr>
+      <td>{{ item }}</td><td>{{ item.book_count }}</td>
+      <td class="actions">
+        <a class="btn btn-sm btn-ghost" href="?sua={{ item.pk }}">Sửa</a>
+        <form class="inline" method="post" action="{% if kind == 'the-loai' %}{% url 'portal:staff_the_loai_delete' item.pk %}{% else %}{% url 'portal:staff_tac_gia_delete' item.pk %}{% endif %}" onsubmit="return confirm('Xóa mục này?');">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Xóa</button></form>
+      </td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+{% include "portal/_pagination.html" %}
+{% else %}<div class="card empty">Chưa có dữ liệu.</div>{% endif %}
+{% endblock %}

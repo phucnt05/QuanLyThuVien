@@ -1,0 +1,10 @@
+{% extends "portal/staff/staff_base.html" %}
+{% block title %}Tạo tài khoản độc giả{% endblock %}
+{% block staff_content %}
+<h1>Tạo tài khoản độc giả</h1>
+<form method="post" class="card" style="max-width:520px">{% csrf_token %}
+  {% include "portal/_form_fields.html" %}
+  <button class="btn" type="submit">Tạo tài khoản</button>
+  <a class="btn btn-ghost" href="{% url 'portal:staff_readers' %}">Hủy</a>
+</form>
+{% endblock %}

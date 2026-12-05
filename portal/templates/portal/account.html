@@ -1,0 +1,72 @@
+{% extends "portal/base.html" %}
+{% load portal_tags %}
+{% block title %}Tài khoản của tôi{% endblock %}
+{% block content %}
+<h1>Tài khoản của tôi</h1>
+<div class="grid grid-stats" style="margin-bottom:24px">
+  <div class="stat-card"><div class="num">{{ active|length }}/{{ LIBRARY_RULES.MAX_ACTIVE_LOANS }}</div><div class="lbl">sách đang mượn</div></div>
+  <div class="stat-card{% if unpaid_total %} bad{% endif %}"><div class="num">{{ unpaid_total|vnd }}</div><div class="lbl">tiền phạt chưa thanh toán</div></div>
+  <div class="stat-card"><div class="num">{{ history|length }}</div><div class="lbl">lượt mượn đã trả</div></div>
+</div>
+
+<section class="section" style="margin-top:0">
+  <h2>Đang mượn</h2>
+  {% if active %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>{% for loan in active %}
+      <tr>
+        <td><a href="{% url 'portal:book_detail' loan.book_id %}">{{ loan.book.title }}</a></td>
+        <td>{{ loan.borrowed_at|date:"d/m/Y" }}</td>
+        <td>{{ loan.due_date|date:"d/m/Y" }}
+          {% if loan.days_left < 0 %}<br><span class="small" style="color:var(--danger)">quá hạn {{ loan.overdue_days }} ngày</span>
+          {% elif loan.days_left <= 3 %}<br><span class="small" style="color:var(--warn)">còn {{ loan.days_left }} ngày</span>{% endif %}</td>
+        <td>{% include "portal/_loan_status.html" %}{% if loan.renew_count %} <span class="small muted">· đã gia hạn {{ loan.renew_count }} lần</span>{% endif %}</td>
+        <td class="actions">
+          {% if loan.can_renew %}
+          <form class="inline" method="post" action="{% url 'portal:renew' loan.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Gia hạn</button></form>
+          {% endif %}
+        </td>
+      </tr>{% endfor %}
+    </tbody></table></div>
+  <p class="small muted" style="margin-top:8px">Muốn trả sách, hãy mang sách đến quầy thư viện. Phiếu quá hạn không thể gia hạn.</p>
+  {% else %}<div class="card empty">Bạn chưa mượn cuốn nào. <a href="{% url 'portal:search' %}">Tra cứu tài liệu</a></div>{% endif %}
+</section>
+
+<section class="section">
+  <h2>Tiền phạt</h2>
+  {% if fines %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Phiếu</th><th>Sách</th><th>Lý do</th><th>Số tiền</th><th>Tình trạng</th></tr></thead>
+    <tbody>{% for fine in fines %}
+      <tr><td>#{{ fine.loan_id }}</td><td>{{ fine.loan.book.title }}</td><td>{{ fine.reason }}</td><td>{{ fine.amount|vnd }}</td>
+        <td>{% if fine.is_paid %}<span class="badge badge-ok">Đã thanh toán</span>{% else %}<span class="badge badge-bad">Chưa thanh toán</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="card empty">Bạn không có khoản phạt nào.</div>{% endif %}
+</section>
+
+<section class="section">
+  <h2>Lịch sử mượn</h2>
+  {% if history %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Sách</th><th>Ngày mượn</th><th>Ngày trả</th></tr></thead>
+    <tbody>{% for loan in history %}
+      <tr><td><a href="{% url 'portal:book_detail' loan.book_id %}">{{ loan.book.title }}</a></td><td>{{ loan.borrowed_at|date:"d/m/Y" }}</td><td>{{ loan.returned_at|date:"d/m/Y" }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="card empty">Chưa có lịch sử mượn.</div>{% endif %}
+</section>
+
+<section class="section">
+  <div class="two-col">
+    <div class="card">
+      <h2>Thông tin cá nhân</h2>
+      <p class="small muted">Tên đăng nhập: <strong>{{ user.username }}</strong> · Vai trò: {{ user.get_role_display }}</p>
+      <form method="post">{% csrf_token %}
+        {% with form=profile_form %}{% include "portal/_form_fields.html" %}{% endwith %}
+        <button class="btn" type="submit">Lưu thay đổi</button>
+      </form>
+    </div>
+    <div class="card"><h2>Bảo mật</h2><p>Đổi mật khẩu định kỳ để bảo vệ tài khoản.</p><a class="btn btn-ghost" href="{% url 'portal:password_change' %}">Đổi mật khẩu</a></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "portal/staff/staff_base.html" %}
+{% load portal_tags %}
+{% block title %}Quầy mượn trả{% endblock %}
+{% block staff_content %}
+<h1>Quầy mượn trả</h1>
+<div class="card">
+  <h2>Lập phiếu mượn</h2>
+  <form method="post">{% csrf_token %}
+    <div class="form-grid">
+      <div class="field{% if form.reader.errors %} has-error{% endif %}"><label for="{{ form.reader.id_for_label }}">{{ form.reader.label }}</label>{{ form.reader }}{% for e in form.reader.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+      <div class="field{% if form.isbn.errors %} has-error{% endif %}"><label for="{{ form.isbn.id_for_label }}">{{ form.isbn.label }}</label>{{ form.isbn }}{% for e in form.isbn.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+    </div>
+    <button class="btn" type="submit">Cho mượn</button>
+    <span class="small muted">Quy tắc: tối đa {{ LIBRARY_RULES.MAX_ACTIVE_LOANS }} cuốn, {{ LIBRARY_RULES.LOAN_DAYS }} ngày.</span>
+  </form>
+</div>
+
+<div class="section">
+  <h2>Danh sách phiếu mượn</h2>
+  <div class="tabs">
+    <a href="?status=active{% if q %}&q={{ q|urlencode }}{% endif %}" {% if status == 'active' %}class="active"{% endif %}>Đang mượn và quá hạn</a>
+    <a href="?status=overdue{% if q %}&q={{ q|urlencode }}{% endif %}" {% if status == 'overdue' %}class="active"{% endif %}>Quá hạn</a>
+    <a href="?status=returned{% if q %}&q={{ q|urlencode }}{% endif %}" {% if status == 'returned' %}class="active"{% endif %}>Đã trả</a>
+    <a href="?status=all{% if q %}&q={{ q|urlencode }}{% endif %}" {% if status == 'all' %}class="active"{% endif %}>Tất cả</a>
+  </div>
+  <form method="get" class="filters">
+    <input type="hidden" name="status" value="{{ status }}">
+    <input class="input" type="search" name="q" value="{{ q }}" placeholder="Tìm theo độc giả, sách hoặc ISBN…">
+    <button class="btn btn-ghost" type="submit">Lọc</button>
+  </form>
+  {% if page_obj.object_list %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Phiếu</th><th>Độc giả</th><th>Sách</th><th>Mượn</th><th>Hạn trả</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>{% for loan in page_obj %}
+      <tr>
+        <td>#{{ loan.pk }}</td>
+        <td><a href="{% url 'portal:staff_reader_detail' loan.user_id %}">{{ loan.user }}</a></td>
+        <td>{{ loan.book.title }}</td>
+        <td class="nowrap">{{ loan.borrowed_at|date:"d/m/Y" }}</td>
+        <td class="nowrap">{{ loan.due_date|date:"d/m/Y" }}</td>
+        <td>{% include "portal/_loan_status.html" %}{% if loan.status == 'overdue' %}<div class="small" style="color:var(--danger)">{{ loan.overdue_days }} ngày</div>{% endif %}
+          {% if loan.status == 'returned' and loan.fine_amount %}<div class="small" style="color:var(--danger)">phạt {{ loan.fine_amount|vnd }}</div>{% endif %}</td>
+        <td class="actions">
+          {% if loan.status != 'returned' %}
+            <form class="inline" method="post" action="{% url 'portal:staff_loan_return' loan.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Trả sách</button></form>
+            {% if loan.can_renew %}<form class="inline" method="post" action="{% url 'portal:staff_loan_renew' loan.pk %}">{% csrf_token %}<button class="btn btn-sm btn-ghost" type="submit">Gia hạn</button></form>{% endif %}
+          {% endif %}
+        </td>
+      </tr>{% endfor %}
+    </tbody></table></div>
+  {% include "portal/_pagination.html" %}
+  {% else %}<div class="card empty">Không có phiếu mượn nào.</div>{% endif %}
+</div>
+{% endblock %}

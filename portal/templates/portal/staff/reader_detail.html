@@ -1,0 +1,39 @@
+{% extends "portal/staff/staff_base.html" %}
+{% load portal_tags %}
+{% block title %}{{ reader }}{% endblock %}
+{% block staff_content %}
+<div class="section-head">
+  <h1>{{ reader }}</h1>
+  <form class="inline" method="post" action="{% url 'portal:staff_reader_toggle' reader.pk %}">{% csrf_token %}
+    <button class="btn {% if reader.is_active %}btn-danger{% endif %}" type="submit">{% if reader.is_active %}Khóa tài khoản{% else %}Mở khóa{% endif %}</button>
+  </form>
+</div>
+<div class="card">
+  <p>Tên đăng nhập: <strong>{{ reader.username }}</strong> · Email: {{ reader.email }} · Tham gia: {{ reader.date_joined|date:"d/m/Y" }}
+  · {% if reader.is_active %}<span class="badge badge-ok">Hoạt động</span>{% else %}<span class="badge badge-off">Đã khóa</span>{% endif %}</p>
+  <p style="margin:0">Tiền phạt chưa thanh toán: <strong>{{ unpaid_total|vnd }}</strong></p>
+</div>
+<div class="section">
+  <h2>Phiếu mượn</h2>
+  {% if loans %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Phiếu</th><th>Sách</th><th>Mượn</th><th>Hạn trả</th><th>Trả</th><th>Trạng thái</th></tr></thead>
+    <tbody>{% for loan in loans %}
+      <tr><td>#{{ loan.pk }}</td><td>{{ loan.book.title }}</td><td>{{ loan.borrowed_at|date:"d/m/Y" }}</td><td>{{ loan.due_date|date:"d/m/Y" }}</td>
+        <td>{{ loan.returned_at|date:"d/m/Y"|default:"—" }}</td><td>{% include "portal/_loan_status.html" %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="card empty">Độc giả chưa mượn sách.</div>{% endif %}
+</div>
+{% if fines %}
+<div class="section">
+  <h2>Tiền phạt</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Phiếu</th><th>Lý do</th><th>Số tiền</th><th>Tình trạng</th><th></th></tr></thead>
+    <tbody>{% for fine in fines %}
+      <tr><td>#{{ fine.loan_id }}</td><td>{{ fine.reason }}</td><td>{{ fine.amount|vnd }}</td>
+        <td>{% if fine.is_paid %}<span class="badge badge-ok">Đã thanh toán</span>{% else %}<span class="badge badge-bad">Chưa thanh toán</span>{% endif %}</td>
+        <td class="actions">{% if not fine.is_paid %}<form class="inline" method="post" action="{% url 'portal:staff_fine_pay' fine.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Đã thu</button></form>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endif %}
+{% endblock %}

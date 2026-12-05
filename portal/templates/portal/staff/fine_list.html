@@ -1,0 +1,23 @@
+{% extends "portal/staff/staff_base.html" %}
+{% load portal_tags %}
+{% block title %}Tiền phạt{% endblock %}
+{% block staff_content %}
+<h1>Tiền phạt</h1>
+<div class="tabs">
+  <a href="?state=unpaid" {% if state == 'unpaid' %}class="active"{% endif %}>Chưa thu</a>
+  <a href="?state=paid" {% if state == 'paid' %}class="active"{% endif %}>Đã thu</a>
+  <a href="?state=all" {% if state == 'all' %}class="active"{% endif %}>Tất cả</a>
+</div>
+{% if page_obj.object_list %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Phiếu</th><th>Độc giả</th><th>Sách</th><th>Lý do</th><th>Số tiền</th><th>Tình trạng</th><th></th></tr></thead>
+  <tbody>{% for fine in page_obj %}
+    <tr><td>#{{ fine.loan_id }}</td>
+      <td><a href="{% url 'portal:staff_reader_detail' fine.loan.user_id %}">{{ fine.loan.user }}</a></td>
+      <td>{{ fine.loan.book.title }}</td><td>{{ fine.reason }}</td><td class="nowrap">{{ fine.amount|vnd }}</td>
+      <td>{% if fine.is_paid %}<span class="badge badge-ok">Đã thu</span>{% else %}<span class="badge badge-bad">Chưa thu</span>{% endif %}</td>
+      <td class="actions">{% if not fine.is_paid %}<form class="inline" method="post" action="{% url 'portal:staff_fine_pay' fine.pk %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Ghi nhận đã thu</button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+{% include "portal/_pagination.html" %}
+{% else %}<div class="card empty">Không có khoản phạt nào.</div>{% endif %}
+{% endblock %}

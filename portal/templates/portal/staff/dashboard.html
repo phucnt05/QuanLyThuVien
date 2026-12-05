@@ -1,0 +1,50 @@
+{% extends "portal/staff/staff_base.html" %}
+{% load portal_tags %}
+{% block title %}Tổng quan{% endblock %}
+{% block staff_content %}
+<h1>Tổng quan</h1>
+<div class="grid grid-stats">
+  <div class="stat-card"><div class="num">{{ stats.titles }}</div><div class="lbl">nhan đề sách</div></div>
+  <div class="stat-card"><div class="num">{{ stats.available }}/{{ stats.copies }}</div><div class="lbl">bản còn trong kho</div></div>
+  <div class="stat-card"><div class="num">{{ stats.borrowing }}</div><div class="lbl">phiếu đang mượn</div></div>
+  <div class="stat-card{% if stats.overdue %} bad{% endif %}"><div class="num">{{ stats.overdue }}</div><div class="lbl">phiếu quá hạn</div></div>
+  <div class="stat-card"><div class="num">{{ stats.readers }}</div><div class="lbl">độc giả đang hoạt động</div></div>
+  <div class="stat-card{% if stats.unpaid %} bad{% endif %}"><div class="num">{{ stats.unpaid|vnd }}</div><div class="lbl">tiền phạt chưa thu</div></div>
+</div>
+<div style="margin:20px 0 8px; display:flex; gap:10px; flex-wrap:wrap">
+  <a class="btn" href="{% url 'portal:staff_desk' %}">Mở quầy mượn trả</a>
+  <a class="btn btn-ghost" href="{% url 'portal:staff_book_create' %}">Thêm sách</a>
+  <a class="btn btn-ghost" href="{% url 'portal:staff_reader_create' %}">Tạo tài khoản độc giả</a>
+</div>
+
+<div class="section">
+  <h2>Phiếu quá hạn</h2>
+  {% if overdue %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Phiếu</th><th>Độc giả</th><th>Sách</th><th>Hạn trả</th><th>Quá hạn</th></tr></thead>
+    <tbody>{% for loan in overdue %}
+      <tr><td>#{{ loan.pk }}</td><td><a href="{% url 'portal:staff_reader_detail' loan.user_id %}">{{ loan.user }}</a></td><td>{{ loan.book.title }}</td>
+        <td>{{ loan.due_date|date:"d/m/Y" }}</td><td><span class="badge badge-bad">{{ loan.overdue_days }} ngày</span></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="card empty">Không có phiếu quá hạn.</div>{% endif %}
+</div>
+
+<div class="two-col section">
+  <div>
+    <h2>Mượn gần đây</h2>
+    <div class="table-wrap"><table class="table">
+      <tbody>{% for loan in recent %}
+        <tr><td>{{ loan.borrowed_at|date:"d/m" }}</td><td>{{ loan.user }}</td><td>{{ loan.book.title|truncatechars:28 }}</td><td>{% include "portal/_loan_status.html" %}</td></tr>
+      {% empty %}<tr><td class="empty">Chưa có phiếu mượn.</td></tr>{% endfor %}
+      </tbody></table></div>
+  </div>
+  <div>
+    <h2>Sách được mượn nhiều</h2>
+    <div class="table-wrap"><table class="table">
+      <tbody>{% for book in top %}
+        <tr><td><a href="{% url 'portal:book_detail' book.pk %}">{{ book.title }}</a></td><td class="right">{{ book.borrow_count }} lượt</td></tr>
+      {% empty %}<tr><td class="empty">Chưa có dữ liệu.</td></tr>{% endfor %}
+      </tbody></table></div>
+  </div>
+</div>
+{% endblock %}

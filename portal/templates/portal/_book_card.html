@@ -1,0 +1,13 @@
+{% load portal_tags %}
+<article class="book-card">
+  <a href="{% url 'portal:book_detail' book.pk %}" class="cover" style="--h: {{ book.pk|hue }}" aria-hidden="true">{{ book.title|slice:":1" }}</a>
+  <div class="body">
+    <a class="title" href="{% url 'portal:book_detail' book.pk %}">{{ book.title }}</a>
+    <div class="small muted">{% for a in book.authors.all %}{{ a.full_name }}{% if not forloop.last %}, {% endif %}{% empty %}Chưa rõ tác giả{% endfor %}</div>
+    <div class="small muted">{{ book.get_doc_type_display }}{% if book.publish_year %} · {{ book.publish_year }}{% endif %}</div>
+    <div style="margin-top:auto">
+      {% if book.available_copies > 0 %}<span class="badge badge-ok">Còn {{ book.available_copies }}/{{ book.total_copies }}</span>
+      {% else %}<span class="badge badge-bad">Đã hết</span>{% endif %}
+    </div>
+  </div>
+</article>

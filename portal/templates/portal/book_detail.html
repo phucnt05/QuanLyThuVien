@@ -1,0 +1,39 @@
+{% extends "portal/base.html" %}
+{% load portal_tags %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{% url 'portal:search' %}">‹ Quay lại tra cứu</a></p>
+<div class="detail">
+  <div class="cover" style="--h: {{ book.pk|hue }}; border-radius: 12px; align-self:start">{{ book.title|slice:":1" }}</div>
+  <div>
+    <h1>{{ book.title }}</h1>
+    <p class="muted">{% for a in book.authors.all %}{{ a.full_name }}{% if not forloop.last %}, {% endif %}{% empty %}Chưa rõ tác giả{% endfor %}</p>
+
+    {% if my_loan %}
+      <div class="availability badge-warn">Bạn đang mượn cuốn này, hạn trả {{ my_loan.due_date|date:"d/m/Y" }}.
+        <a href="{% url 'portal:account' %}">Xem tài khoản</a></div>
+    {% elif book.available_copies > 0 %}
+      <div class="availability badge-ok">Còn <strong>{{ book.available_copies }}</strong>/{{ book.total_copies }} bản trong kho. Mang thẻ đến quầy thư viện để mượn{% if book.shelf_location %} (vị trí kệ: <strong>{{ book.shelf_location }}</strong>){% endif %}.</div>
+    {% else %}
+      <div class="availability badge-bad">Hiện đã hết ({{ borrowed }}/{{ book.total_copies }} bản đang được mượn). Vui lòng quay lại sau.</div>
+    {% endif %}
+
+    <dl>
+      <dt>ISBN</dt><dd>{{ book.isbn }}</dd>
+      <dt>Loại tài liệu</dt><dd>{{ book.get_doc_type_display }}</dd>
+      <dt>Thể loại</dt><dd>{% if book.category %}<a href="{% url 'portal:search' %}?category={{ book.category.pk }}">{{ book.category.name }}</a>{% else %}—{% endif %}</dd>
+      <dt>Nhà xuất bản</dt><dd>{{ book.publisher|default:"—" }}</dd>
+      <dt>Năm xuất bản</dt><dd>{{ book.publish_year|default:"—" }}</dd>
+      <dt>Vị trí kệ</dt><dd>{{ book.shelf_location|default:"—" }}</dd>
+    </dl>
+    {% if book.description %}<h3>Tóm tắt nội dung</h3><p>{{ book.description|linebreaksbr }}</p>{% endif %}
+    {% if user.is_staff_role %}<a class="btn btn-ghost btn-sm" href="{% url 'portal:staff_book_edit' book.pk %}">Sửa thông tin sách</a>{% endif %}
+  </div>
+</div>
+{% if related %}
+<section class="section">
+  <h2>Cùng thể loại</h2>
+  <div class="grid grid-books">{% for book in related %}{% include "portal/_book_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

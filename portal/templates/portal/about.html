@@ -1,0 +1,33 @@
+{% extends "portal/base.html" %}
+{% load portal_tags %}
+{% block title %}Giới thiệu{% endblock %}
+{% block content %}
+<h1>Giới thiệu và quy định</h1>
+<div class="two-col">
+  <div class="card">
+    <h2>Giờ mở cửa</h2>
+    <ul>{% for line in LIBRARY_INFO.opening_hours %}<li>{{ line }}</li>{% endfor %}</ul>
+    <h2 style="margin-top:20px">Liên hệ</h2>
+    <p>{{ LIBRARY_INFO.address }}<br>Email: {{ LIBRARY_INFO.email }}<br>Điện thoại: {{ LIBRARY_INFO.phone }}</p>
+  </div>
+  <div class="card">
+    <h2>Quy định mượn trả</h2>
+    <ul>
+      <li>Tối đa <strong>{{ LIBRARY_RULES.MAX_ACTIVE_LOANS }}</strong> cuốn mỗi độc giả tại một thời điểm.</li>
+      <li>Thời hạn mượn <strong>{{ LIBRARY_RULES.LOAN_DAYS }}</strong> ngày.</li>
+      <li>Gia hạn thêm {{ LIBRARY_RULES.RENEW_DAYS }} ngày, tối đa {{ LIBRARY_RULES.MAX_RENEWALS }} lần, chỉ khi chưa quá hạn.</li>
+      <li>Phạt {{ LIBRARY_RULES.FINE_PER_DAY|vnd }} cho mỗi cuốn mỗi ngày quá hạn, thanh toán tại quầy.</li>
+      <li>Tài khoản có thể bị khóa nếu vi phạm nội quy.</li>
+    </ul>
+  </div>
+</div>
+<div class="card section">
+  <h2>Hướng dẫn nhanh</h2>
+  <ol>
+    <li><a href="{% url 'portal:register' %}">Đăng ký tài khoản</a> hoặc nhờ thủ thư tạo hộ tại quầy.</li>
+    <li><a href="{% url 'portal:search' %}">Tra cứu</a> tài liệu theo nhan đề, tác giả, ISBN, thể loại hoặc loại tài liệu.</li>
+    <li>Đến quầy để mượn; theo dõi sách đang mượn, hạn trả và tiền phạt tại mục <strong>Tài khoản của tôi</strong>.</li>
+    <li>Gia hạn trực tuyến trước khi quá hạn.</li>
+  </ol>
+</div>
+{% endblock %}

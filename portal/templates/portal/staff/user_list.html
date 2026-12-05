@@ -1,0 +1,47 @@
+{% extends "portal/staff/staff_base.html" %}
+{% block title %}Người dùng{% endblock %}
+{% block staff_content %}
+<div class="section-head">
+  <h1>Người dùng</h1>
+  <a class="btn" href="{% url 'portal:staff_user_create' %}">Tạo tài khoản</a>
+</div>
+<form method="get" class="filters">
+  <input class="input" type="search" name="q" value="{{ q }}" aria-label="Tìm người dùng" placeholder="Tìm theo tên đăng nhập, họ tên, email…">
+  <button class="btn btn-ghost" type="submit">Tìm</button>
+</form>
+{% if page_obj.object_list %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="nowrap">Tên đăng nhập</th>
+        <th>Họ và tên</th>
+        <th>Email</th>
+        <th>Vai trò</th>
+        <th class="nowrap">Tình trạng</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for account in page_obj %}
+      <tr>
+        <td class="nowrap">{{ account.username }}</td>
+        <td>{{ account.full_name|default:"—" }}</td>
+        <td>{{ account.email }}</td>
+        <td>{{ account.get_role_display }}{% if account.is_superuser %} (Django){% endif %}</td>
+        <td class="nowrap">{% if account.is_active %}<span class="badge badge-ok">Hoạt động</span>{% else %}<span class="badge badge-off">Đã khóa</span>{% endif %}</td>
+        <td class="actions">
+          {% if not account.is_superuser %}
+            <a class="btn btn-sm btn-ghost" href="{% url 'portal:staff_user_role_edit' account.pk %}">Đổi vai trò</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "portal/_pagination.html" %}
+{% else %}
+<div class="card empty">Không tìm thấy tài khoản nào.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "portal/base.html" %}
+{% load portal_tags %}
+{% block title %}Trang chủ{% endblock %}
+{% block hero %}
+<section class="hero">
+  <div class="container">
+    <h1>{{ LIBRARY_INFO.name }}</h1>
+    <p>{{ LIBRARY_INFO.tagline }}.</p>
+    <form class="searchbox" method="get" action="{% url 'portal:search' %}">
+      <input class="input" type="search" name="q" placeholder="Nhập nhan đề, tác giả hoặc ISBN…" autofocus>
+      <button class="btn btn-amber" type="submit">Tìm kiếm</button>
+    </form>
+    <p class="small" style="margin-top:10px"><a style="color:#e8c37a" href="{% url 'portal:search' %}?adv=1">Tìm kiếm nâng cao</a></p>
+    <div class="stats">
+      <div><strong>{{ titles }}</strong><span>nhan đề</span></div>
+      <div><strong>{{ copies }}</strong><span>bản sách</span></div>
+      <div><strong>{{ LIBRARY_RULES.LOAN_DAYS }}</strong><span>ngày mỗi lần mượn</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+{% if categories %}
+<section class="section" style="margin-top:0">
+  <h2>Thể loại</h2>
+  <div class="tabs">
+    {% for c in categories %}<a href="{% url 'portal:search' %}?category={{ c.pk }}">{{ c.name }} ({{ c.book_count }})</a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+<section class="section">
+  <div class="section-head"><h2>Sách mới</h2><a href="{% url 'portal:search' %}?sort=newest">Xem tất cả ›</a></div>
+  {% if latest %}<div class="grid grid-books">{% for book in latest %}{% include "portal/_book_card.html" %}{% endfor %}</div>
+  {% else %}<div class="card empty">Chưa có sách trong thư viện.</div>{% endif %}
+</section>
+{% if popular %}
+<section class="section">
+  <div class="section-head"><h2>Được mượn nhiều</h2></div>
+  <div class="grid grid-books">{% for book in popular %}{% include "portal/_book_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+<section class="section">
+  <div class="card">
+    <h2>Quy định mượn sách</h2>
+    <ul>
+      <li>Mỗi độc giả mượn tối đa <strong>{{ LIBRARY_RULES.MAX_ACTIVE_LOANS }}</strong> cuốn cùng lúc.</li>
+      <li>Thời hạn mỗi lần mượn <strong>{{ LIBRARY_RULES.LOAN_DAYS }}</strong> ngày; được gia hạn thêm {{ LIBRARY_RULES.RENEW_DAYS }} ngày, tối đa {{ LIBRARY_RULES.MAX_RENEWALS }} lần, khi chưa quá hạn.</li>
+      <li>Trả muộn bị phạt <strong>{{ LIBRARY_RULES.FINE_PER_DAY|vnd }}</strong> mỗi cuốn mỗi ngày quá hạn.</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
